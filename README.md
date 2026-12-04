@@ -129,8 +129,8 @@ AI_PROVIDER=openai              # or "gemini"
 OPENAI_API_KEY=sk-...
 OPENAI_MODEL=gpt-4o-mini
 SMTP_HOST=... SMTP_USER=... SMTP_PASS=...   # optional — email report delivery no-ops without these
-ADMIN_EMAIL=admin@resumeaipro.com
-ADMIN_PASSWORD=Admin@12345
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=<replace-with-a-strong-random-password>
 ```
 
 ### Frontend

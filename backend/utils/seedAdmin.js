@@ -11,8 +11,11 @@ const Admin = require('../models/Admin');
   try {
     await mongoose.connect(process.env.MONGO_URI);
 
-    const email = (process.env.ADMIN_EMAIL || 'admin@resumeaipro.com').toLowerCase();
-    const password = process.env.ADMIN_PASSWORD || 'Admin@12345';
+    const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const password = process.env.ADMIN_PASSWORD;
+    if (!email || !password) {
+      throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD must be set in the environment.');
+    }
 
     let user = await User.findOne({ email });
     if (user) {
@@ -22,7 +25,7 @@ const Admin = require('../models/Admin');
       console.log(`[seedAdmin] Existing user ${email} promoted to admin.`);
     } else {
       user = await User.create({ name: 'Platform Admin', email, password, role: 'admin' });
-      console.log(`[seedAdmin] Admin user created: ${email} / ${password}`);
+      console.log(`[seedAdmin] Admin user created: ${email}.`);
     }
 
     const adminDoc = await Admin.findOne({ user: user._id });
