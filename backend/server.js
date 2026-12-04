@@ -41,6 +41,10 @@ app.use(
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // --- Health check --------------------------------------------------------
+app.get('/', (req, res) => {
+  res.json({ success: true, message: 'ResumeAI Pro API is running', health: '/api/health' });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({ success: true, message: 'ResumeAI Pro API is running', timestamp: new Date().toISOString() });
 });
