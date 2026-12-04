@@ -41,9 +41,11 @@ app.use(
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // --- Health check --------------------------------------------------------
-app.get('/', (req, res) => {
-  res.json({ success: true, message: 'ResumeAI Pro API is running', health: '/api/health' });
-});
+if (process.env.NODE_ENV !== 'production') {
+  app.get('/', (req, res) => {
+    res.json({ success: true, message: 'ResumeAI Pro API is running', health: '/api/health' });
+  });
+}
 
 app.get('/api/health', (req, res) => {
   res.json({ success: true, message: 'ResumeAI Pro API is running', timestamp: new Date().toISOString() });
@@ -60,6 +62,20 @@ app.use('/api/job-match', jobMatchRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/career', careerRoutes);
+
+if (process.env.NODE_ENV === 'production') {
+  const frontendPath = path.resolve(__dirname, '../frontend/dist/frontend/browser');
+  app.use(express.static(frontendPath));
+  app.get('*', (req, res, next) => {
+    if (req.path === '/api' || req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) {
+      return next();
+    }
+
+    res.sendFile(path.join(frontendPath, 'index.html'), (err) => {
+      if (err) next(err);
+    });
+  });
+}
 
 // --- Error handling (must be last) -----------------------------------------
 app.use(notFound);

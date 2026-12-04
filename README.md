@@ -149,9 +149,18 @@ ng build --configuration production   # outputs to frontend/dist/frontend
 
 ## 4. Deploying
 
-- **Backend**: any Node host (Render, Railway, Fly.io, EC2, etc.). Set the same env vars as `.env.example`. Make sure the `uploads/` directory is on persistent storage (or swap `multer.diskStorage` for S3/GCS if you need horizontal scaling — file paths are stored as strings in the `Resume`/`Report` models, so this is a contained change in `middleware/upload.js` and the report-generation services).
-- **Frontend**: `ng build --configuration production`, then serve `frontend/dist/frontend/browser` from any static host (Vercel, Netlify, Nginx, or the same Node server via `express.static`). Put it behind the same domain as the API (or configure CORS/`CLIENT_URL` on the backend) so `environment.prod.ts`'s relative `/api` path resolves correctly.
+- **Render**: use the included `render.yaml` Blueprint to build the Angular frontend and run the Express backend as one web service. In the Render dashboard, provide `MONGO_URI` and `GEMINI_API_KEY`; Render generates the JWT secrets. The frontend and `/api` share one origin.
+- **Other hosts**: build the frontend with `npm run build --prefix frontend` and serve `frontend/dist/frontend/browser`. Configure the frontend API URL and backend CORS to use your deployed API origin.
 - **Database**: MongoDB Atlas — the free M0 tier is enough to get started.
+
+The free Render service may sleep when idle, so its first request can be delayed. Its filesystem is ephemeral: uploaded resumes and generated reports stored under `backend/uploads/` are not durable across redeploys or restarts. Use persistent object storage for files that must be retained.
+
+### Deploying to Render
+
+1. Push this project to GitHub and sign in to Render.
+2. In Render, choose **New → Blueprint**, select this repository, and deploy the `render.yaml` configuration.
+3. In the service's **Environment** settings, enter your MongoDB connection string and Gemini API key. Keep these values in Render, not in Git.
+4. Wait for the deploy to finish, then open the service URL. The app is served at `/` and the API check is at `/api/health`.
 
 ---
 
